@@ -55,11 +55,9 @@ BOOL WriteImp(DWORD pid, PVOID address, PVOID buffer, ULONG size, BYTE type) {
     BOOL status = WPM(processHandle, (LPVOID) address, buffer, size, &bytesWritten);
     success &= status;
 
-    if (status) {
-      LOG_INFO("WriteProcessMemory call succeeded. Bytes written: %d.", bytesWritten);
-    }
-    else {
-      LOG_ERROR("WriteProcessMemory returned false.");
+    if (!status) {
+      DWORD error = GetLastError();
+      LOG_ERROR("WriteProcessMemory failed. Address: %p, Error: %lu", address, error);
     }
   }
 

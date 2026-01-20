@@ -396,7 +396,7 @@ int ManualMappingInjection(DWORD pid, const std::wstring& path) {
 		return -3;
 	}
 
-	if (GetFileAttributes(path.c_str()) == INVALID_FILE_ATTRIBUTES) {
+	if (GetFileAttributesW(path.c_str()) == INVALID_FILE_ATTRIBUTES) {
 		LOG_ERROR("Dll file doesn't exist.");
 		CloseHandle(hProc);
 		//system("PAUSE");

@@ -2,6 +2,8 @@
 #include "../Base/module.h"
 #include "../Base/cheatmanager.h"
 #include "../Utils/implementation_imports.h"
+#include <shlobj.h>
+#include <algorithm>
 
 YAML::Node InitializeConfig(std::string config_name) {
   YAML::Node config;
@@ -20,6 +22,21 @@ YAML::Node InitializeConfig(std::string config_name) {
   return config;
 }
 
+std::wstring ExpandEnvironmentVariables(const std::wstring& str) {
+  std::wstring result = str;
+  
+  // Replace ?MYDOCUMENTS? with actual Documents folder path
+  size_t pos = result.find(L"?MYDOCUMENTS?");
+  if (pos != std::wstring::npos) {
+    wchar_t documentsPath[MAX_PATH];
+    if (SHGetFolderPathW(NULL, CSIDL_MYDOCUMENTS, NULL, SHGFP_TYPE_CURRENT, documentsPath) == S_OK) {
+      result.replace(pos, 13, documentsPath); // 13 is length of "?MYDOCUMENTS?"
+    }
+  }
+  
+  return result;
+}
+
 ProcessStartupInfo GetProcessStartupInfo(YAML::Node config) {
   ProcessStartupInfo psi;
 
@@ -28,10 +45,12 @@ ProcessStartupInfo GetProcessStartupInfo(YAML::Node config) {
 
     if (process["name"]) {
       psi.name = utilities::string_to_wstring(process["name"].as<std::string>());
+      psi.name = ExpandEnvironmentVariables(psi.name);
     }
 
     if (process["working_directory"]) {
       psi.working_directory = utilities::string_to_wstring(process["working_directory"].as<std::string>());
+      psi.working_directory = ExpandEnvironmentVariables(psi.working_directory);
     }
 
     if (process["args"]) {
@@ -48,6 +67,7 @@ ProcessStartupInfo GetProcessStartupInfo(YAML::Node config) {
       }
 
       psi.args = utilities::string_to_wstring(args);
+      psi.args = ExpandEnvironmentVariables(psi.args);
     }
   }
 

@@ -1,4 +1,5 @@
 #include "process.h"
+#include "logger.h"
 #include <stdexcept>
 #include <vector>
 #include <string>
@@ -20,6 +21,7 @@ const std::wstring& Process::GetPath() const {
 }
 
 BOOL Process::StartProcess() {
+  Logger& logger = Logger::getInstance();
   STARTUPINFOW startup_info;
   PROCESS_INFORMATION process_info;
 
@@ -27,7 +29,8 @@ BOOL Process::StartProcess() {
   startup_info.cb = sizeof(startup_info);
   ZeroMemory(&process_info, sizeof(process_info));
 
-  std::wstring command_line = path_;
+  // Build command line with proper quoting for paths with spaces
+  std::wstring command_line = L"\"" + path_ + L"\"";
   
   if (!args_.empty()) {
     command_line += args_;
@@ -49,8 +52,11 @@ BOOL Process::StartProcess() {
     &startup_info,             // lpStartupInfo
     &process_info              // lpProcessInformation
   )) {
+    DWORD error = GetLastError();
+    std::wstring path_str = path_;
+    std::string path_utf8(path_str.begin(), path_str.end());
+    LOG_ERROR("Failed to create process. Path: %s, Error code: %lu", path_utf8.c_str(), error);
     return FALSE;
-    //throw std::runtime_error("Failed to create process");
   }
   else {
     pid_ = static_cast<unsigned long>(process_info.dwProcessId);

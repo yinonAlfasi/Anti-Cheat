@@ -25,7 +25,7 @@ int WindowsHooksInjectionImp(DWORD pid, const std::wstring& dll_name) {
   }
 
   // Loading DLL
-  HMODULE dll = LoadLibraryEx(dll_name.c_str(), NULL, DONT_RESOLVE_DLL_REFERENCES);
+  HMODULE dll = LoadLibraryExW(dll_name.c_str(), NULL, DONT_RESOLVE_DLL_REFERENCES);
   if (dll == NULL) {
     LOG_ERROR("The DLL could not be found.");
     return EXIT_FAILURE;

@@ -115,15 +115,15 @@ namespace utilities {
     uintptr_t baseAddress = 0;
     HANDLE hSnapshot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, pid);
     if (hSnapshot != INVALID_HANDLE_VALUE) {
-      MODULEENTRY32 moduleEntry;
-      moduleEntry.dwSize = sizeof(MODULEENTRY32);
-      if (Module32First(hSnapshot, &moduleEntry)) {
+      MODULEENTRY32W moduleEntry;
+      moduleEntry.dwSize = sizeof(MODULEENTRY32W);
+      if (Module32FirstW(hSnapshot, &moduleEntry)) {
         do {
           if (_wcsicmp(moduleEntry.szModule, moduleName) == 0) {
             baseAddress = reinterpret_cast<uintptr_t>(moduleEntry.modBaseAddr);
             break;
           }
-        } while (Module32Next(hSnapshot, &moduleEntry));
+        } while (Module32NextW(hSnapshot, &moduleEntry));
       }
       CloseHandle(hSnapshot);
     }
